@@ -54,6 +54,14 @@ async function run() {
   const templatePath = path.join(DIST_DIR, 'index.html');
   const template = await fs.readFile(templatePath, 'utf8');
 
+  // Preserve an un-prerendered SPA shell (dist/spa.html) for dynamic client routes
+  // (/cart, /wishlist, admin route, and newly created /product/:slug pages)
+  const spaHtml = template.replace(
+    '<!--app-head-->',
+    '<title>Tap Out Accessories</title>'
+  );
+  await fs.writeFile(path.join(DIST_DIR, 'spa.html'), spaHtml, 'utf8');
+
   const serverEntryCandidates = ['entry-server.js', 'entry-server.mjs'];
   let serverEntryPath = null;
   for (const name of serverEntryCandidates) {

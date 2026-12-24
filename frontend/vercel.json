@@ -1,5 +1,4 @@
 {
-  "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
     {
@@ -105,8 +104,8 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|images/|\\.well-known/|favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|logo\\.png|robots\\.txt|sitemap\\.xml|llms\\.txt).*)",
-      "destination": "/index.html"
+      "source": "/(.*)",
+      "destination": "/spa.html"
     }
   ]
 }
