@@ -31,27 +31,57 @@ export function signAdminToken(admin) {
   );
 }
 
-export function getSessionCookieOptions() {
-  const { isProd, crossSiteCookies } = getEnv();
-  const useCrossSite = crossSiteCookies;
+function shouldUseCrossSiteCookie(req) {
+  const { crossSiteCookies } = getEnv();
+  if (crossSiteCookies) return true;
 
-  return {
+  const origin = req?.get?.('origin');
+  const host = req?.get?.('x-forwarded-host') || req?.get?.('host');
+  if (origin && host) {
+    try {
+      const originUrl = new URL(origin);
+      const normalizedHost = String(host).split(',')[0].trim();
+      if (originUrl.protocol === 'https:' && originUrl.host !== normalizedHost) {
+        return true;
+      }
+    } catch {
+      // ignore invalid origin header
+    }
+  }
+  return false;
+}
+
+export function getSessionCookieOptions(req) {
+  const { isProd } = getEnv();
+  const useCrossSite = shouldUseCrossSiteCookie(req);
+
+  const opts = {
     httpOnly: true,
     secure: useCrossSite ? true : isProd,
     sameSite: useCrossSite ? 'none' : 'lax',
     path: '/',
     maxAge: STORE_CONFIG.sessionMaxAgeMs,
   };
+  if (useCrossSite) {
+    opts.partitioned = true;
+  }
+  return opts;
 }
 
-export function clearSessionCookie(res) {
-  const { isProd, crossSiteCookies } = getEnv();
-  res.clearCookie(STORE_CONFIG.cookieName, {
+export function clearSessionCookie(res, req) {
+  const { isProd } = getEnv();
+  const useCrossSite = shouldUseCrossSiteCookie(req);
+
+  const opts = {
     httpOnly: true,
-    secure: crossSiteCookies ? true : isProd,
-    sameSite: crossSiteCookies ? 'none' : 'lax',
+    secure: useCrossSite ? true : isProd,
+    sameSite: useCrossSite ? 'none' : 'lax',
     path: '/',
-  });
+  };
+  if (useCrossSite) {
+    opts.partitioned = true;
+  }
+  res.clearCookie(STORE_CONFIG.cookieName, opts);
 }
 
 export async function requireAdmin(req, res, next) {
@@ -65,7 +95,7 @@ export async function requireAdmin(req, res, next) {
     try {
       payload = jwt.verify(token, getSessionSecret(), { algorithms: ['HS256'] });
     } catch {
-      clearSessionCookie(res);
+      clearSessionCookie(res, req);
       return res.status(401).json({ error: 'Session expired or invalid. Please log in again.' });
     }
 
@@ -81,7 +111,7 @@ export async function requireAdmin(req, res, next) {
     }
 
     if (!admin || !admin.is_active) {
-      clearSessionCookie(res);
+      clearSessionCookie(res, req);
       return res.status(401).json({ error: 'Account is disabled or no longer exists.' });
     }
 

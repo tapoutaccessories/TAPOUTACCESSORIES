@@ -61,7 +61,7 @@ router.post('/login', loginLimiter, async (req, res, next) => {
     }
 
     const token = signAdminToken(admin);
-    res.cookie(STORE_CONFIG.cookieName, token, getSessionCookieOptions());
+    res.cookie(STORE_CONFIG.cookieName, token, getSessionCookieOptions(req));
 
     return res.json({
       admin: {
@@ -76,9 +76,9 @@ router.post('/login', loginLimiter, async (req, res, next) => {
   }
 });
 
-router.post('/logout', (_req, res) => {
+router.post('/logout', (req, res) => {
   res.set('Cache-Control', 'no-store');
-  clearSessionCookie(res);
+  clearSessionCookie(res, req);
   return res.json({ ok: true });
 });
 
