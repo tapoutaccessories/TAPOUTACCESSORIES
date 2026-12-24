@@ -1,0 +1,22 @@
+{
+  "name": "tap-out-accessories",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Tap Out Accessories — Dark gothic Y2K 316L stainless steel streetwear jewelry monorepo (React/Vite storefront + Express/Supabase/Cloudinary API)",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "dev:backend": "npm --workspace=backend run dev",
+    "seed": "npm --workspace=backend run seed",
+    "build": "npm --workspace=frontend run build",
+    "preview": "npm --workspace=frontend run preview"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

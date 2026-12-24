@@ -1,0 +1,112 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/product/military-dog-tag-pendant-with-ball-chain",
+      "destination": "/product/military-dog-tag-pendant",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/cross-pendant-with-rope-chain",
+      "destination": "/product/cross-pendant-chain",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/signet-ring-with-t-emblem-silver",
+      "destination": "/product/t-emblem-signet-ring",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/gothic-ornate-cross-pendant-chain",
+      "destination": "/product/gothic-cross-pendant",
+      "statusCode": 301
+    },
+    {
+      "source": "/product/gothic-cross-carabiner-keychain",
+      "destination": "/product/gothic-cross-keychain",
+      "statusCode": 301
+    },
+    {
+      "source": "/checkout",
+      "destination": "/cart",
+      "statusCode": 302
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(), microphone=(), camera=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        },
+        {
+          "key": "Cross-Origin-Resource-Policy",
+          "value": "same-site"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/admin(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!assets/|images/|\\.well-known/|favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|logo\\.png|robots\\.txt|sitemap\\.xml|llms\\.txt).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
