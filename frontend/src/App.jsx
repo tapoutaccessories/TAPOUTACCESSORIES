@@ -12,6 +12,7 @@ const LazyWishlist = lazy(() => import('./pages/Wishlist'));
 const LazyAbout = lazy(() => import('./pages/About'));
 const LazyContact = lazy(() => import('./pages/Contact'));
 const LazyPrivacy = lazy(() => import('./pages/Privacy'));
+const LazyTerms = lazy(() => import('./pages/Terms'));
 const LazyAdmin = lazy(() => import('./pages/Admin'));
 const LazyNotFound = lazy(() => import('./pages/NotFound'));
 
@@ -48,6 +49,7 @@ export function AppRoutes({ pages } = {}) {
     AboutPage = LazyAbout,
     ContactPage = LazyContact,
     PrivacyPage = LazyPrivacy,
+    TermsPage = LazyTerms,
     AdminPage = LazyAdmin,
     NotFoundPage = LazyNotFound,
   } = pages || {};
@@ -77,6 +79,7 @@ export function AppRoutes({ pages } = {}) {
       <Route path="/about" element={<AboutPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/terms" element={<TermsPage />} />
       <Route path={STORE_CONFIG.adminPath} element={<AdminPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

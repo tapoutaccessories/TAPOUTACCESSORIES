@@ -32,6 +32,9 @@ async function preloadRoutePages(pathname) {
   if (clean === '/privacy') {
     return { PrivacyPage: (await import('./pages/Privacy')).default };
   }
+  if (clean === '/terms') {
+    return { TermsPage: (await import('./pages/Terms')).default };
+  }
   if (clean === '/cart' || clean === '/checkout') {
     return { CartPage: (await import('./pages/Cart')).default };
   }

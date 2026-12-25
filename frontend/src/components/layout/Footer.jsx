@@ -219,6 +219,14 @@ export default function Footer() {
                   Privacy Policy
                 </Link>
               </li>
+              <li>
+                <Link
+                  to="/terms"
+                  className="inline-flex min-h-[44px] items-center hover:text-bone transition-colors"
+                >
+                  Terms &amp; Conditions
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -288,6 +296,13 @@ export default function Footer() {
                 className="underline underline-offset-4 hover:text-bone"
               >
                 Privacy Policy
+              </Link>{' '}
+              •{' '}
+              <Link
+                to="/terms"
+                className="underline underline-offset-4 hover:text-bone"
+              >
+                Terms &amp; Conditions
               </Link>
             </p>
           </div>

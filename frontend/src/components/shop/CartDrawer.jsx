@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -36,6 +36,32 @@ export default function CartDrawer() {
     dismissConfirmedOrder,
     placeWhatsAppOrder,
   } = useCart();
+
+  const [agreedToPrivacy, setAgreedToPrivacy] = useState(false);
+  const [privacyError, setPrivacyError] = useState('');
+  const privacyCheckboxRef = useRef(null);
+
+  useEffect(() => {
+    if (items.length === 0) {
+      setAgreedToPrivacy(false);
+      setPrivacyError('');
+    }
+  }, [items.length]);
+
+  const handleCheckout = async () => {
+    if (!agreedToPrivacy) {
+      setPrivacyError(
+        'Please agree to the Privacy Policy and Terms & Conditions before placing your order.'
+      );
+      privacyCheckboxRef.current?.focus();
+      return;
+    }
+    setPrivacyError('');
+    const result = await placeWhatsAppOrder();
+    if (result) {
+      setAgreedToPrivacy(false);
+    }
+  };
 
   const progress = Math.min(
     100,
@@ -90,6 +116,53 @@ export default function CartDrawer() {
               </div>
             </div>
 
+            <div className="space-y-1.5">
+              <label
+                htmlFor="drawer-privacy-agree"
+                className={`flex cursor-pointer items-start gap-2.5 border p-2.5 text-xs leading-snug transition-colors ${
+                  privacyError
+                    ? 'border-red-400/70 bg-[#9B0000]/15 text-red-100'
+                    : 'border-steel/25 bg-ink/80 text-steel hover:border-steel/50'
+                }`}
+              >
+                <input
+                  ref={privacyCheckboxRef}
+                  id="drawer-privacy-agree"
+                  type="checkbox"
+                  checked={agreedToPrivacy}
+                  onChange={(e) => {
+                    setAgreedToPrivacy(e.target.checked);
+                    if (e.target.checked && privacyError) setPrivacyError('');
+                  }}
+                  className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#c0c0c0]"
+                />
+                <span>
+                  I agree to the{' '}
+                  <Link
+                    to="/privacy"
+                    onClick={closeCart}
+                    className="font-medium text-bone underline underline-offset-4 hover:text-white"
+                  >
+                    Privacy Policy
+                  </Link>{' '}
+                  and{' '}
+                  <Link
+                    to="/terms"
+                    onClick={closeCart}
+                    className="font-medium text-bone underline underline-offset-4 hover:text-white"
+                  >
+                    Terms &amp; Conditions
+                  </Link>
+                  .
+                </span>
+              </label>
+              {privacyError && (
+                <p role="alert" className="text-[11px] text-red-400">
+                  {privacyError}
+                </p>
+              )}
+            </div>
+
             <div className="grid grid-cols-2 gap-3">
               <Button to="/cart" variant="outline" onClick={closeCart} className="w-full">
                 View Bag
@@ -98,7 +171,7 @@ export default function CartDrawer() {
                 type="button"
                 variant="chrome"
                 disabled={isPlacingOrder || items.length === 0}
-                onClick={placeWhatsAppOrder}
+                onClick={handleCheckout}
                 className="w-full"
               >
                 {isPlacingOrder ? (

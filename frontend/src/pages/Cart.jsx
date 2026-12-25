@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -44,6 +44,31 @@ export default function Cart() {
 
   const [couponInput, setCouponInput] = useState('');
   const [couponFeedback, setCouponFeedback] = useState(null);
+  const [agreedToPrivacy, setAgreedToPrivacy] = useState(false);
+  const [privacyError, setPrivacyError] = useState('');
+  const privacyCheckboxRef = useRef(null);
+
+  useEffect(() => {
+    if (items.length === 0) {
+      setAgreedToPrivacy(false);
+      setPrivacyError('');
+    }
+  }, [items.length]);
+
+  const handleCheckout = async () => {
+    if (!agreedToPrivacy) {
+      setPrivacyError(
+        'Please agree to the Privacy Policy and Terms & Conditions before placing your order.'
+      );
+      privacyCheckboxRef.current?.focus();
+      return;
+    }
+    setPrivacyError('');
+    const result = await placeWhatsAppOrder();
+    if (result) {
+      setAgreedToPrivacy(false);
+    }
+  };
 
   const handleCouponSubmit = (e) => {
     e.preventDefault();
@@ -315,12 +340,57 @@ export default function Cart() {
                   </div>
                 )}
 
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="cart-privacy-agree"
+                    className={`flex cursor-pointer items-start gap-2.5 border p-3 text-xs leading-relaxed transition-colors ${
+                      privacyError
+                        ? 'border-red-400/70 bg-[#9B0000]/15 text-red-100'
+                        : 'border-steel/25 bg-ink/80 text-steel hover:border-steel/50'
+                    }`}
+                  >
+                    <input
+                      ref={privacyCheckboxRef}
+                      id="cart-privacy-agree"
+                      type="checkbox"
+                      checked={agreedToPrivacy}
+                      onChange={(e) => {
+                        setAgreedToPrivacy(e.target.checked);
+                        if (e.target.checked && privacyError) setPrivacyError('');
+                      }}
+                      className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#c0c0c0]"
+                    />
+                    <span>
+                      I agree to the{' '}
+                      <Link
+                        to="/privacy"
+                        className="font-medium text-bone underline underline-offset-4 hover:text-white"
+                      >
+                        Privacy Policy
+                      </Link>{' '}
+                      and{' '}
+                      <Link
+                        to="/terms"
+                        className="font-medium text-bone underline underline-offset-4 hover:text-white"
+                      >
+                        Terms &amp; Conditions
+                      </Link>
+                      .
+                    </span>
+                  </label>
+                  {privacyError && (
+                    <p role="alert" className="text-xs text-red-400">
+                      {privacyError}
+                    </p>
+                  )}
+                </div>
+
                 <Button
                   type="button"
                   variant="chrome"
                   size="lg"
                   disabled={isPlacingOrder || items.length === 0}
-                  onClick={placeWhatsAppOrder}
+                  onClick={handleCheckout}
                   className="w-full"
                 >
                   {isPlacingOrder ? (

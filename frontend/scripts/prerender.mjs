@@ -22,6 +22,7 @@ const STATIC_ROUTES = [
   { route: '/about', priority: '0.6' },
   { route: '/contact', priority: '0.6' },
   { route: '/privacy', priority: '0.5' },
+  { route: '/terms', priority: '0.5' },
 ];
 
 const PRODUCT_ROUTES = INITIAL_PRODUCTS.map((product) => ({

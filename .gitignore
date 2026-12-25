@@ -26,3 +26,6 @@ Thumbs.db
 .vercel/
 frontend/.vercel/
 backend/.vercel/
+
+# Private client handover document (contains private admin URL)
+Tap-Out-Accessories-Client-Guide.pdf

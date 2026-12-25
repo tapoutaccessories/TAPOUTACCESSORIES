@@ -40,7 +40,7 @@ export const STORE_CONFIG = {
     facebook: 'https://www.facebook.com/tapoutaccessories',
     youtube: 'https://www.youtube.com/@tapoutaccessories',
   },
-  lastUpdatedIso: '2026-12-24',
-  lastUpdatedDisplay: '24 Dec 2026',
-  lastUpdatedTimestamp: '2026-12-24T12:00:00+05:30',
+  lastUpdatedIso: '2026-12-25',
+  lastUpdatedDisplay: '25 Dec 2026',
+  lastUpdatedTimestamp: '2026-12-25T11:00:00+05:30',
 };

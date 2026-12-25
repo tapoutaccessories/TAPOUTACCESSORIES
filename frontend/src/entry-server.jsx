@@ -18,6 +18,7 @@ import Wishlist from './pages/Wishlist';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
 import NotFound from './pages/NotFound';
 
 export { STORE_CONFIG, INITIAL_PRODUCTS };
@@ -31,6 +32,7 @@ const SSR_PAGES = {
   AboutPage: About,
   ContactPage: Contact,
   PrivacyPage: Privacy,
+  TermsPage: Terms,
   NotFoundPage: NotFound,
 };
 
