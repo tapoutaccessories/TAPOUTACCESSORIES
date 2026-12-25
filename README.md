@@ -1,151 +1,176 @@
 # Tap Out Accessories
 
-Dark gothic Y2K streetwear jewelry e-commerce store for India selling heavyweight **316L stainless steel** chains, rings, bracelets, keychains, and photo lockets (`https://tapoutaccessories.vercel.app`).
+Dark gothic Y2K streetwear jewelry e-commerce store for India selling heavyweight **316L stainless steel** chains, rings, bracelets, keychains, and photo lockets.
+
+- **Live Storefront:** [tapoutaccessories.vercel.app](https://tapoutaccessories.vercel.app)
+- **Instagram:** [@tapout.access](https://www.instagram.com/tapout.access)
+- **Support:** `workwith.tapout@gmail.com` · WhatsApp `+91 75600 54818`
 
 ---
 
-## Architecture (Split Monorepo)
+## Tech Stack
 
-This repository is an npm workspace split into two independent, deployable apps:
+| Layer | Technology |
+| --- | --- |
+| **Frontend** | React 18, Vite 6, Tailwind CSS 3, React Router v6, Framer Motion, `react-helmet-async` |
+| **Backend** | Node.js (ESM), Express, Helmet, Zod, `bcryptjs`, JWT (`httpOnly` cookies), `express-rate-limit` |
+| **Database** | Supabase (PostgreSQL + Row Level Security + sequential `TO-1001+` order numbers) |
+| **Media** | Cloudinary (automatic WebP optimization & 1200×1200 capping) |
+| **Leads & Support** | Google Sheets via Google Apps Script webhooks (Newsletter/Drop Alerts & Contact Form) |
+| **Hosting** | Vercel (Frontend + static prerendered SEO routes) & Render / Vercel Serverless (Backend API) |
+
+---
+
+## Project Structure (Split Monorepo)
 
 ```text
 TAP-OUT-ACCESSORIES/
-├── package.json                 # Root npm workspaces & unified dev/seed/build scripts
-├── scripts/dev.mjs              # Launches backend (:4000) & frontend (:5173) together
-├── frontend/                    # React 18 + Vite 6 + Tailwind CSS 3 + React Router v6
-│   ├── public/                  # 62 optimized WebP assets, favicons, robots.txt, sitemap.xml, llms.txt, security.txt
-│   ├── scripts/prerender.mjs    # Build-time static prerendering for all 32 public routes + sitemap generation
+├── package.json                  # Root npm workspaces & unified dev/seed/build scripts
+├── scripts/
+│   └── dev.mjs                   # Launches backend (:4000) & frontend (:5173) together
+├── frontend/
+│   ├── public/                   # Optimized WebP images, favicons, robots.txt, sitemap.xml, llms.txt
+│   ├── scripts/
+│   │   └── prerender.mjs         # Build-time static prerendering for 33 public routes + sitemap.xml
 │   ├── src/
-│   │   ├── config/store.js      # Centralized shipping (₹1,299+ free / ₹99 flat), WhatsApp, contact & coupons
-│   │   ├── context/             # Hydration-safe Products, Cart, Wishlist, and Toast providers
-│   │   ├── components/          # Layout, Shop, Admin, UI, and SEO components
-│   │   ├── pages/               # Storefront pages + protected /admin dashboard
-│   │   ├── entry-server.jsx     # SSR entry for static build-time prerendering
-│   │   └── main.jsx             # Route-chunk preloading + React 18 hydrateRoot
-│   ├── vercel.json              # Security headers, CSP, 301 legacy slug redirects & SPA rewrites
-│   └── .env.example             # VITE_API_URL
-└── backend/                     # Node.js + Express API (local + Vercel Serverless)
-    ├── api/index.js             # Vercel Serverless entry exporting the Express app
-    ├── config/store.js          # Server-side shipping, coupons, and WhatsApp config
-    ├── data/initialProducts.js  # 21 initial catalog products
-    ├── scripts/seed.mjs         # One-time super_admin creation + product seeding (+ optional Cloudinary upload)
+│   │   ├── config/store.js       # Centralized shipping, WhatsApp, contact, promo codes & admin path
+│   │   ├── context/              # Hydration-safe Products, Cart, Wishlist, and Toast providers
+│   │   ├── components/           # Layout, Shop (CartDrawer, Search), Admin tabs, UI & SEO
+│   │   ├── pages/                # Home, Shop, ProductDetail, Cart, Wishlist, About, Contact, Privacy, Terms, Admin
+│   │   ├── entry-server.jsx      # SSR entry for static prerendering
+│   │   └── main.jsx              # Route-chunk preloading + React 18 hydrateRoot
+│   ├── vercel.json               # Security headers, CSP, 301 legacy redirects & SPA rewrites
+│   └── .env.example
+└── backend/
+    ├── api/index.js              # Vercel Serverless entry exporting the Express app
+    ├── config/store.js           # Server-side shipping rules, coupons & contact config
+    ├── data/initialProducts.js   # Initial 21-product catalog
+    ├── google-apps-script/       # Apps Script webhooks for Newsletter & Contact Google Sheets
+    ├── scripts/seed.mjs          # One-time super_admin setup & product seeding (+ optional Cloudinary upload)
     ├── server/
-    │   ├── app.js               # Express app, Helmet, credentialed CORS, cookies, routes & error handling
-    │   ├── index.js             # Local dev HTTP listener (http://localhost:4000)
-    │   ├── lib/                 # env, Supabase service client, Cloudinary upload_stream, Zod validators
-    │   ├── middleware/auth.js   # JWT httpOnly cookie auth + live DB is_active check + super_admin guard
-    │   └── routes/              # /api/products, /api/orders, /api/admin/*
-    ├── supabase/schema.sql      # Postgres schema (products, admins, orders, order_number_seq, triggers & RLS)
-    ├── vercel.json              # Routes all requests to api/index.js
-    └── .env.example             # Server-only secrets
+    │   ├── app.js                # Express app, Helmet, CORS, cookies, routes & error handler
+    │   ├── index.js              # Local / Render HTTP server
+    │   ├── lib/                  # env, Supabase client, Cloudinary uploader, Zod validators
+    │   ├── middleware/auth.js    # JWT httpOnly cookie auth + live DB is_active check + super_admin guard
+    │   └── routes/               # /api/products, /api/orders, /api/newsletter, /api/contact, /api/admin/*
+    ├── supabase/schema.sql       # Tables (products, admins, orders), triggers, grants & RLS
+    ├── vercel.json               # Vercel Serverless rewrite config
+    └── .env.example
 ```
 
 ---
 
-## Store Policies & Centralized Configuration
+## Key Features
 
-Shipping rules, contact info, WhatsApp number, and promo codes live in:
-- `frontend/src/config/store.js`
-- `backend/config/store.js`
+- **Storefront & SEO:** 33 build-time prerendered routes (Home, Shop, Rings, Bracelets, Keychains, Chains, Pendants & Lockets, Tattoos Coming Soon, About, Contact, Privacy Policy, Terms & Conditions, and product pages), auto-generated `sitemap.xml`, JSON-LD schemas, and compressed WebP assets.
+- **Verified WhatsApp Checkout:** Customers must agree to the Privacy Policy and Terms & Conditions in the bag before checkout. Tapping **Buy Now** validates live stock and prices on the server (`POST /api/orders`), saves the order with a sequential ID (`TO-1001+`), and opens WhatsApp pre-filled with the order summary.
+- **Protected Admin Dashboard:** Located at the private path configured in `frontend/src/config/store.js` (`adminPath`), secured with username-only login, rate limiting, and 8-hour `httpOnly` JWT cookies:
+  - **Products:** Search, category filters, instant 1-click In Stock / Sold Out toggles, live discount calculation, and multi-image Cloudinary WebP uploads with drag/reorder.
+  - **Orders:** Newest-first order list with IST timestamps, product thumbnails, itemized breakdowns, order-number search, and order deletion with confirmation.
+  - **Admins (`super_admin` only):** Create staff accounts, enable/disable access immediately, reset passwords, and remove accounts.
+- **Google Sheets Integration:** Footer newsletter and Tattoos drop alerts log to one Google Sheet; Contact form submissions (including Mobile Number) log to a separate Google Sheet.
 
-Current values:
-- **Free Shipping Threshold**: Orders **≥ ₹1,299** ship free across India; orders below ₹1,299 incur a **₹99** flat fee.
-- **WhatsApp Order Desk**: `+91 75600 54818` (`https://wa.me/917560054818`)
-- **Support Email**: `workwith.tapout@gmail.com`
-- **Promo Code**: `TAPOUT10` (10% off subtotal)
+---
+
+## Store Rules & Configuration
+
+Centralized in `frontend/src/config/store.js` and `backend/config/store.js`:
+
+- **Shipping:** Free across India on orders **₹1,299+**; **₹99** flat shipping below ₹1,299.
+- **Promo Code:** `TAPOUT10` (10% off order subtotal).
+- **WhatsApp Order Desk:** `+91 75600 54818`
+- **Address:** Sujja Baggi, Baijnath Subdistrict, Kangra District, Himachal Pradesh 176077
 
 ---
 
 ## Environment Variables
 
-### 1. Backend (`backend/.env`)
+### Backend (`backend/.env`)
 
-Copy `backend/.env.example` to `backend/.env`:
+Copy `backend/.env.example` to `backend/.env` and fill in your values:
 
 | Variable | Required | Description |
 | --- | --- | --- |
 | `PORT` | No | Local API port (default `4000`) |
 | `NODE_ENV` | No | `development` or `production` |
 | `FRONTEND_URL` | Yes | Comma-separated allowed CORS origins (e.g. `http://localhost:5173,https://tapoutaccessories.vercel.app`) |
-| `CROSS_SITE_COOKIES` | Prod | Set `true` when frontend and backend are hosted on separate Vercel domains (`SameSite=None; Secure`) |
-| `SESSION_SECRET` | Yes | Random signing secret (32+ characters) for admin JWT cookies |
+| `CROSS_SITE_COOKIES` | Prod | Set `true` when frontend and backend are on different domains (`SameSite=None; Secure; Partitioned`) |
+| `SESSION_SECRET` | Yes | Random 32+ character signing secret for admin JWT cookies |
 | `SUPABASE_URL` | Yes | Your Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-only Supabase Service Role key (never expose to frontend) |
 | `CLOUDINARY_CLOUD_NAME` | Upload | Cloudinary cloud name for `/api/admin/upload` |
 | `CLOUDINARY_API_KEY` | Upload | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Upload | Server-only Cloudinary API secret |
-| `SUPER_ADMIN_USERNAME` | Seed | Initial `super_admin` username used by `npm run seed` |
-| `SUPER_ADMIN_PASSWORD` | Seed | Initial `super_admin` password (min 8 chars; bcrypt cost 12, never logged) |
-| `GOOGLE_SHEETS_WEBHOOK_URL` | Newsletter | Deployed Google Apps Script Web App URL (`backend/google-apps-script/newsletter-webhook.gs`) receiving Footer & Tattoos drop-alert emails |
-| `GOOGLE_SHEETS_CONTACT_WEBHOOK_URL` | Contact | Separate Google Apps Script Web App URL (`backend/google-apps-script/contact-webhook.gs`) receiving `/contact` form submissions |
+| `SUPER_ADMIN_USERNAME` | Seed | Owner `super_admin` username used by `npm run seed` |
+| `SUPER_ADMIN_PASSWORD` | Seed | Owner `super_admin` password (min 8 chars, hashed with bcrypt cost 12) |
+| `GOOGLE_SHEETS_WEBHOOK_URL` | Optional | Google Apps Script Web App URL for Newsletter & Tattoos drop alerts |
+| `GOOGLE_SHEETS_CONTACT_WEBHOOK_URL` | Optional | Separate Google Apps Script Web App URL for Contact form submissions |
 
-### 2. Frontend (`frontend/.env`)
+### Frontend (`frontend/.env`)
 
 Copy `frontend/.env.example` to `frontend/.env`:
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `VITE_API_URL` | Prod | Leave empty locally to use Vite's `/api` proxy. In production, set to your backend Vercel URL (e.g. `https://tapoutaccessories-api.vercel.app`). |
+| `VITE_API_URL` | Prod | Leave blank locally to use Vite's `/api` proxy (`localhost:4000`). In production, set to your deployed backend URL. |
 
 ---
 
-## Supabase Setup & Seeding
+## Database Setup & Seeding
 
 1. Open your Supabase project's **SQL Editor**.
-2. Paste and execute the full contents of `backend/supabase/schema.sql`.
-   - Creates `products` (with Postgres generated `discount_percentage` column & `updated_at` trigger), `admins`, `orders` (with `order_number_seq` starting at `1001` generating `TO-1001`, `TO-1002`, ...), and enables **Row Level Security (RLS)** on all tables.
-3. Configure `backend/.env` with `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPER_ADMIN_USERNAME`, `SUPER_ADMIN_PASSWORD` (and optional Cloudinary credentials to upload local product photography automatically).
-4. Run the one-time seed script from the repository root:
+2. Run the full contents of `backend/supabase/schema.sql` (creates `products`, `admins`, `orders`, `order_number_seq`, triggers, RLS policies, and `service_role` grants).
+3. Configure `backend/.env`.
+4. Install dependencies and run the seed script from the repository root:
 
 ```bash
 npm install
 npm run seed
 ```
 
-Pass `--skip-cloudinary` (`npm --workspace=backend run seed -- --skip-cloudinary`) if you want to seed products immediately with local `/images/products/*.webp` paths before configuring Cloudinary.
+To seed products immediately with local `/images/products/*.webp` paths before configuring Cloudinary:
+
+```bash
+npm --workspace=backend run seed -- --skip-cloudinary
+```
 
 ---
 
 ## Local Development
 
-Run both the Express API (`http://localhost:4000`) and Vite Storefront (`http://localhost:5173`, proxying `/api` to `:4000`) in one command:
+Run both the backend (`http://localhost:4000`) and frontend (`http://localhost:5173`, proxying `/api` to `:4000`) from the **repository root**:
 
 ```bash
 npm run dev
 ```
 
-Individual workspace scripts:
-- `npm run dev:backend` — API server only (`http://localhost:4000`)
-- `npm run dev:frontend` — Frontend dev server only (`http://localhost:5173`)
-- `npm run build` — Production Vite client build + SSR build + 32-route static prerender + `sitemap.xml` generation
-- `npm run preview` — Preview built `frontend/dist`
+Other workspace scripts:
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev:backend` | Run only the Express API server (`http://localhost:4000`) |
+| `npm run dev:frontend` | Run only the Vite storefront (`http://localhost:5173`) |
+| `npm run build` | Production client build + SSR build + 33-route static prerender + `sitemap.xml` |
+| `npm run preview` | Preview the built `frontend/dist` bundle locally |
+| `npm run seed` | Create/update `super_admin` and seed initial products into Supabase |
 
 ---
 
-## Admin Panel (`/admin`) & WhatsApp Checkout
+## Deployment
 
-- **Admin Panel**: Navigate to `/admin` and sign in with your admin **username** and password (email login is disabled; `POST /api/admin/auth/login` is rate-limited).
-  - **Products tab**: Search, filter by category, toggle `in_stock` instantly per row, create/edit products with live discount % calculation and multi-image Cloudinary upload (with drag/reorder + delete), and confirm deletions.
-  - **Orders tab** (visible to all active admins): View newest-first WhatsApp orders in IST with order numbers (`TO-1001`), itemized details, discounts, shipping, grand totals, and order-number search.
-  - **Admins tab** (`super_admin` only, enforced on the server): Add standard admins, enable/disable accounts, reset passwords, and delete accounts (self-disable and self-delete are blocked).
-- **WhatsApp Checkout**: Tapping **Buy Now** in the Shopping Bag drawer or `/cart` calls `POST /api/orders` to validate real prices and stock against Supabase, persists the order with a sequential server-generated order number, and launches `https://wa.me/917560054818?text=...` (with a confirmation banner and popup-blocker fallback link).
+Deploy `backend/` and `frontend/` as two separate services from this repository:
 
----
+### 1. Backend (Render or Vercel)
+- **Root Directory:** `backend`
+- **Start Command (Render):** `npm start` *(or Vercel Serverless via `backend/vercel.json` -> `api/index.js`)*
+- **Environment Variables:** All values from `backend/.env.example`, plus:
+  - `NODE_ENV=production`
+  - `CROSS_SITE_COOKIES=true`
+  - `FRONTEND_URL=https://tapoutaccessories.vercel.app`
 
-## Deploying to Vercel (Two Projects)
-
-Deploy `backend/` and `frontend/` as two separate Vercel projects connected to the same repository:
-
-1. **Backend Project** (Root Directory: `backend`)
-   - Framework Preset: `Other` (uses `backend/vercel.json` -> `api/index.js`)
-   - Set all secrets from `backend/.env.example`
-   - Set `NODE_ENV=production`
-   - Set `CROSS_SITE_COOKIES=true`
-   - Set `FRONTEND_URL=https://tapoutaccessories.vercel.app`
-2. **Frontend Project** (Root Directory: `frontend`)
-   - Framework Preset: `Vite`
-   - Build Command: `npm run build`
-   - Output Directory: `dist`
-   - Environment Variable: `VITE_API_URL=https://<your-backend-project>.vercel.app`
-#   T A P O U T A C C E S S O R I E S  
- 
+### 2. Frontend (Vercel)
+- **Root Directory:** `frontend`
+- **Framework Preset:** `Vite`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **Environment Variable:** `VITE_API_URL=https://your-backend-url.onrender.com`
